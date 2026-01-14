@@ -1,0 +1,5 @@
+Command to display data:
+python -m streamlit run view_results.py
+
+Dont run variable sweep unless you can parallalise well on your pc. 
+
