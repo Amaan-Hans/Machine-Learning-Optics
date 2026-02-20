@@ -1,121 +1,69 @@
-Learning Phase Retrieval with Neural Gerchberg–Saxton
-====================================================
+# Quantum-Computing-Optics (Refactored)
 
-This project investigates whether machine learning can learn to solve the optical phase retrieval problem faster and more robustly than the classical Gerchberg–Saxton (GS) algorithm.
+This repository contains optical phase retrieval experiments built around the Gerchberg-Saxton (GS) algorithm.
 
-Given intensity measurements in two optical planes, the objective is to reconstruct the unknown phase of the complex optical field using a learned, iterative model.
+The codebase has been refactored into reusable modules so contributors can add new propagators, priors, and models without modifying monolithic scripts.
 
-----------------------------------------------------
-Problem Motivation
-----------------------------------------------------
-In optical systems, sensors typically measure only intensity, not phase. However, the full complex field is required to understand and control wave propagation.
+## Project Layout
 
-The classical Gerchberg–Saxton algorithm alternates between two constraint planes (for example, spatial domain and Fourier domain), enforcing known magnitudes while iteratively updating phase.
+```text
+Machine-Learning-Optics/
+  quantum_computing_optics/
+    __init__.py
+    core.py              # field generation, GS reconstruction, evaluation
+    sweep.py             # sweep orchestration + metadata/image output
+    results.py           # load/select experiments for viewers
+    visualization.py     # plotting helpers
+  Gerchberg-saxton.py    # single experiment CLI
+  gerchberg-saxton-alg.py# compatibility entry point
+  Variable-sweep.py      # sweep CLI
+  view_results.py        # Streamlit result explorer
+  Simulations/           # generated A1/A2/phi_true (created at runtime)
+  Runs/                  # sweep outputs (created at runtime)
+```
 
-Limitations of GS:
-- Requires many iterations
-- Can stagnate
-- Sensitive to noise
-- Does not exploit learned structure or priors
+## Setup
 
-This project investigates whether a neural model can:
-- directly predict phase, or
-- accelerate or guide GS-style iteration
+```bash
+python -m pip install numpy matplotlib streamlit pillow
+```
 
-----------------------------------------------------
-Problem Definition
-----------------------------------------------------
-Two intensity fields are considered:
+## Usage
 
-Plane 1 intensity:
-I1(x) = |U1(x)|^2
+### 1. Run one experiment
 
-Plane 2 intensity:
-I2(k) = |U2(k)|^2
+```bash
+python Gerchberg-saxton.py --iterations 200 --beta 0.8 --zernike-n 2 --zernike-m 2
+```
 
-The goal is to recover the unknown phase of the complex field:
+This will:
+- generate a synthetic field
+- save measurement arrays into `Simulations/`
+- run GS reconstruction
+- print fidelity + amplitude MSE
+- display reconstruction plots
 
-U1(x) = A1(x) * exp(i * phi(x))
+### 2. Run a sweep
 
-Only amplitudes are known; phase must be reconstructed.
+```bash
+python Variable-sweep.py --iterations 250 --workers 8
+```
 
-----------------------------------------------------
-Approach
-----------------------------------------------------
-1. Data Generation
-- Simulate random complex optical fields
-- Propagate between planes using Fourier-based propagation
-- Store intensities and ground-truth phase
+This writes timestamped outputs in `Runs/run_YYYY-MM-DD_HH-MM-SS/`.
 
-2. Baseline
-- Implement classical Gerchberg–Saxton
+### 3. Browse sweep results
 
-3. Neural Model
-- Takes intensity fields as input
-- Predicts or refines phase
-- Supports physics-informed and unrolled architectures
+```bash
+python -m streamlit run view_results.py
+```
 
-4. Training
-Possible losses:
-- phase reconstruction loss
-- real + imaginary complex field loss
-- forward propagation consistency
+## Extension Points
 
-5. Evaluation
-Compare machine learning approach against GS for:
-- reconstruction accuracy
-- computation time
-- robustness to noise
-- number of iterations
+- Add alternative reconstruction algorithms in `quantum_computing_optics/core.py`.
+- Add parameterized experiments in `quantum_computing_optics/sweep.py`.
+- Add richer dashboards in `view_results.py` using helpers from `quantum_computing_optics/results.py`.
 
-----------------------------------------------------
-Repository Structure
-----------------------------------------------------
-data/
-  raw/
-  processed/
-src/
-  optics/
-    propagation.py
-    gs_baseline.py
-  models/
-    neural_gs.py
-  datasets.py
-  train.py
-  evaluate.py
-notebooks/
-requirements.txt
-README.md
-LICENSE
+## Notes
 
-----------------------------------------------------
-Usage Overview
-----------------------------------------------------
-1. Generate Data
-python -m src.generate_data --num-samples 10000 --output-dir data/processed
-
-2. Train Model
-python -m src.train --data-dir data/processed --epochs 50 --batch-size 32 --lr 1e-4
-
-3. Evaluate
-python -m src.evaluate --data-dir data/processed --model-checkpoint checkpoints/best_model.pt --num-gs-iterations 100
-
-----------------------------------------------------
-Roadmap
-----------------------------------------------------
-- Implement GS baseline
-- Build dataset generation
-- Implement neural phase retrieval
-- Benchmark against GS
-- Noise robustness experiments
-- Optional: apply to real optical data
-
-----------------------------------------------------
-Background Concepts
-----------------------------------------------------
-- Fourier optics
-- Phase retrieval
-- Gerchberg–Saxton algorithm
-- Iterative reconstruction
-- Machine learning based inverse methods
-  
+- `gerchberg-saxton-alg.py` is preserved as a compatibility alias.
+- Existing workflows can continue using top-level scripts while new work targets the package modules.

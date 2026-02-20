@@ -1,5 +1,12 @@
-Command to display data:
+Quick commands:
+
+1) Single run
+python Gerchberg-saxton.py
+
+2) Parameter sweep
+python Variable-sweep.py --workers 8
+
+3) View sweep results
 python -m streamlit run view_results.py
 
-Dont run variable sweep unless you can parallalise well on your pc. 
-
+Avoid very large sweeps unless you have enough CPU cores and disk space.
