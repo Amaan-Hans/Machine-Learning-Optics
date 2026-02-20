@@ -2,7 +2,6 @@
 
 This repository contains optical phase retrieval experiments built around the Gerchberg-Saxton (GS) algorithm.
 
-The codebase has been refactored into reusable modules so contributors can add new propagators, priors, and models without modifying monolithic scripts.
 
 ## Project Layout
 
@@ -63,7 +62,3 @@ python -m streamlit run view_results.py
 - Add parameterized experiments in `quantum_computing_optics/sweep.py`.
 - Add richer dashboards in `view_results.py` using helpers from `quantum_computing_optics/results.py`.
 
-## Notes
-
-- `gerchberg-saxton-alg.py` is preserved as a compatibility alias.
-- Existing workflows can continue using top-level scripts while new work targets the package modules.
